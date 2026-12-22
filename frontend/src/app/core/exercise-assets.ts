@@ -80,6 +80,20 @@ export const EXERCISE_ASSETS: Record<number, ExerciseAsset> = {
     ]
   },
 
+  1929: {
+    image: 'assets/exercises/exercise-1929-pressPlanoMancuernas.jpeg',
+    muscleGroup: 'pecho',
+    primary: 'Pectoral mayor',
+    secondary: []
+  },
+
+  1930: {
+    image: 'assets/exercises/exercise-1930-pressPlanoMaquina.jpeg',
+    muscleGroup: 'pecho',
+    primary: 'Recto abdominal',//pendiente
+    secondary: []
+  },
+
   // ============================================================
   // HOMBRO
   // ============================================================
@@ -133,6 +147,29 @@ export const EXERCISE_ASSETS: Record<number, ExerciseAsset> = {
       'Romboides'
     ]
   },
+
+  1936: {
+    image: 'assets/exercises/exercise-1936-pressHombroMaquina.jpeg',
+    muscleGroup: 'hombro',
+    primary: 'Deltoides posterior', //Pendiente
+    secondary: [ //Pendiente
+      'Trapecio',
+      'Romboides'
+    ]
+  },
+
+  1937: {
+    image: 'assets/exercises/exercise-1937-encogimientoHombros.jpeg',
+    muscleGroup: 'hombro',
+    primary: 'Deltoides posterior', //Pendiente
+    secondary: [//Pendiente
+      'Trapecio',
+      'Romboides'
+    ]
+  },
+
+
+
 
   // ============================================================
   // ESPALDA
@@ -190,6 +227,51 @@ export const EXERCISE_ASSETS: Record<number, ExerciseAsset> = {
       'Redondo mayor'
     ]
   },
+
+  1943: {
+    image: 'assets/exercises/exercise-11.webp',
+    muscleGroup: 'espalda',
+    primary: 'Dorsal ancho',
+    secondary: [
+      'Bíceps braquial',
+      'Trapecio',
+      'Romboides'
+    ]
+  },
+
+  1944: {
+    image: 'assets/exercises/exercise-1944-remoMaquina.jpeg',
+    muscleGroup: 'espalda',
+    primary: 'Dorsal ancho', //pendiente
+    secondary: [//pendiente
+      'Serrato anterior',
+      'Redondo mayor'
+    ]
+  },
+
+  1945: {
+    image: 'assets/exercises/exercise-10.webp',
+    muscleGroup: 'espalda',
+    primary: 'Dorsal ancho',//pendiente
+    secondary: [//pendiente
+      'Serrato anterior',
+      'Redondo mayor'
+    ]
+  },
+
+  1946: {
+    image: 'assets/exercises/exercise-1946-hiperextensionEspaldaBaja.jpeg',
+    muscleGroup: 'espalda',
+    primary: 'Dorsal ancho',//pendiente
+    secondary: [//pendiente
+      'Serrato anterior',
+      'Redondo mayor'
+    ]
+  },
+
+
+
+
 
   // ============================================================
   // PIERNA
@@ -252,6 +334,51 @@ export const EXERCISE_ASSETS: Record<number, ExerciseAsset> = {
     muscleGroup: 'pierna',
     primary: 'Gemelos (gastrocnemio)',
     secondary: [
+      'Sóleo'
+    ]
+  },
+
+  1953: {
+    image: 'assets/exercises/exercise-1953-abduccionMaquina.jpeg',
+    muscleGroup: 'pierna',
+    primary: 'Gemelos (gastrocnemio)', //PENDIENTE
+    secondary: [//PENDIENTE
+      'Sóleo'
+    ]
+  },
+
+  1954: {
+    image: 'assets/exercises/exercise-1954-adduccionMaquina.jpeg',
+    muscleGroup: 'pierna',
+    primary: 'Gemelos (gastrocnemio)',//PENDIENTE
+    secondary: [//PENDIENTE
+      'Sóleo'
+    ]
+  },
+
+  1955: {
+    image: 'assets/exercises/exercise-1955-zancadasMancuernas.jpeg',
+    muscleGroup: 'pierna',
+    primary: 'Gemelos (gastrocnemio)',//PENDIENTE
+    secondary: [//PENDIENTE
+      'Sóleo'
+    ]
+  },
+
+  1956: {
+    image: 'assets/exercises/exercise-1956-sentadillaBulgara.jpeg',
+    muscleGroup: 'pierna',
+    primary: 'Gemelos (gastrocnemio)',//PENDIENTE
+    secondary: [//PENDIENTE
+      'Sóleo'
+    ]
+  },
+
+  1957: {
+    image: 'assets/exercises/exercise-1957-hipThrust.jpeg',
+    muscleGroup: 'pierna',
+    primary: 'Gemelos (gastrocnemio)',//PENDIENTE
+    secondary: [//PENDIENTE
       'Sóleo'
     ]
   },
@@ -351,7 +478,83 @@ export const EXERCISE_ASSETS: Record<number, ExerciseAsset> = {
       'Ancóneo',
       'Deltoides anterior'
     ]
-  }
+  },
+
+  1967: {
+      image: 'assets/exercises/exercise-1967-extensionEncimaCabezaCuerda.jpeg',
+      muscleGroup: 'triceps',
+      primary: 'Tríceps braquial', //Pendiente
+      secondary: [//Pendiente
+        'Ancóneo',
+        'Deltoides anterior'
+      ]
+    },
+
+  1968: {
+    image: 'assets/exercises/exercise-1968-extensionEnPoleaBarra.jpeg',
+    muscleGroup: 'triceps',
+    primary: 'Tríceps braquial',//Pendiente
+    secondary: [//Pendiente
+      'Ancóneo',
+      'Deltoides anterior'
+    ]
+  },
+
+
+  // ============================================================
+  // ABDOMINALES
+  // ============================================================
+
+  1969: {
+    image: 'assets/exercises/exercise-1969-ruedaAbdominal.jpeg',
+    muscleGroup: 'Abdominales',
+    primary: 'Recto abdominal', //Pendiente
+    secondary: []//Pendiente
+  },
+
+  1970: {
+    image: 'assets/exercises/exercise-1970-crunchAbdominal.jpeg',
+    muscleGroup: 'Abdominales',
+    primary: 'Recto abdominal', //Pendiente
+    secondary: []//Pendiente
+  },
+
+  1971: {
+    image: 'assets/exercises/exercise-1971-crunchMaquina.jpeg',
+    muscleGroup: 'Abdominales',
+    primary: 'Recto abdominal',
+    secondary: []
+  },
+
+  1972: {
+    image: 'assets/exercises/exercise-1972-elevacionPiernasColgado.jpeg',
+    muscleGroup: 'Abdominales',
+    primary: 'Recto abdominal', //Pendiente
+    secondary: []//Pendiente
+  },
+
+    1973: {
+    image: 'assets/exercises/exercise-1973-plancha.jpeg',
+    muscleGroup: 'Abdominales',
+    primary: 'Recto abdominal',//Pendiente
+    secondary: []//Pendiente
+  },
+
+    1975: {
+    image: 'assets/exercises/exercise-1975-crunchLateral.jpeg',
+    muscleGroup: 'Abdominales',
+    primary: 'Recto abdominal',//Pendiente
+    secondary: []//Pendiente
+  },
+
+    1976: {
+    image: 'assets/exercises/exercise-1976-abdominalesInversos.jpeg',
+    muscleGroup: 'Abdominales',
+    primary: 'Recto abdominal',//Pendiente
+    secondary: []//Pendiente
+  },
+
+
 };
 
 
