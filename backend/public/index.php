@@ -186,7 +186,6 @@ function initializeBaseTables(PDO $pdo): void
         ['Abdominales','Crunch en máquina','Crunch en máquina'],
         ['Abdominales','Elevación de piernas colgado','Elevación de piernas colgado'],
         ['Abdominales','Plancha','Plancha'],
-        ['Abdominales','Crunch en máquina','Crunch en máquina'],
         ['Abdominales','Crunch lateral','Crunch lateral'],
         ['Abdominales','Abdominales inversos','Abdominales inversos'],
         /*FIN*/
