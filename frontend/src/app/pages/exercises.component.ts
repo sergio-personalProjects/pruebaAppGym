@@ -46,13 +46,13 @@ import { getExerciseAsset, getExerciseImage } from '../core/exercise-assets';
 })
 export class ExercisesComponent implements OnInit {
   private readonly api = inject(ApiService);
-  groupOrder: MuscleGroup[] = ['pecho','hombro','espalda','pierna','biceps','triceps'];
+  groupOrder: MuscleGroup[] = ['pecho','hombro','espalda','pierna','biceps','triceps', 'Abdominales'];
   labels: Record<MuscleGroup,string> = {
     pecho:'Pecho', hombro:'Hombro', espalda:'Espalda',
-    pierna:'Pierna', biceps:'Bíceps', triceps:'Tríceps'
+    pierna:'Pierna', biceps:'Bíceps', triceps:'Tríceps', Abdominales:'Abdominales'
   };
   grouped: Record<MuscleGroup, Exercise[]> = {
-    pecho: [], hombro: [], espalda: [], pierna: [], biceps: [], triceps: []
+    pecho: [], hombro: [], espalda: [], pierna: [], biceps: [], triceps: [], Abdominales: []
   };
 
   exerciseImage(id: number): string { return getExerciseImage(id); }
