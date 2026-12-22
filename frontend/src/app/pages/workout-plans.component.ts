@@ -129,7 +129,7 @@ export class WorkoutPlansComponent implements OnInit {
   grouped: Record<MuscleGroup, Exercise[]> = {
     pecho: [], hombro: [], espalda: [], pierna: [], biceps: [], triceps: [], Abdominales: []
   };
-  groupOrder: MuscleGroup[] = ['pecho', 'hombro', 'espalda', 'pierna', 'biceps', 'triceps', 'Abdominales'];
+  groupOrder: MuscleGroup[] = ['pecho', 'hombro', 'triceps', 'biceps', 'Abdominales', 'espalda', 'pierna'];
   groupLabels: Record<MuscleGroup, string> = {
     pecho: 'Pecho', hombro: 'Hombro', espalda: 'Espalda',
     pierna: 'Pierna', biceps: 'Bíceps', triceps: 'Tríceps', Abdominales: 'Abdominales'
