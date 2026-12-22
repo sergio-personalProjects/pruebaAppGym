@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const GROUPS = ['pecho','hombro','espalda','pierna','biceps','triceps','Abdominales'];
+const GROUPS = ['pecho','hombro','triceps','biceps','Abdominales','espalda','pierna'];
 
 date_default_timezone_set('Europe/Madrid');
 
@@ -1957,11 +1957,11 @@ try {
                         muscle_group,
                         'pecho',
                         'hombro',
-                        'espalda',
-                        'pierna',
-                        'biceps',
                         'triceps',
-                        'Abdominales'
+                        'biceps',
+                        'Abdominales',
+                        'espalda',
+                        'pierna'
                     ),
                     name
             ")->fetchAll();
