@@ -749,7 +749,8 @@ export class WorkoutRegisterComponent
     espalda: [],
     pierna: [],
     biceps: [],
-    triceps: []
+    triceps: [],
+    Abdominales: []
 
   };
 
@@ -760,7 +761,8 @@ export class WorkoutRegisterComponent
     'espalda',
     'pierna',
     'biceps',
-    'triceps'
+    'triceps',
+    'Abdominales'
   ];
 
 
@@ -771,7 +773,8 @@ export class WorkoutRegisterComponent
     espalda: 'Espalda',
     pierna: 'Pierna',
     biceps: 'Bíceps',
-    triceps: 'Tríceps'
+    triceps: 'Tríceps',
+    Abdominales: 'Abdominales'
 
   };
 
