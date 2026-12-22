@@ -94,7 +94,7 @@ INSERT IGNORE INTO exercises (muscle_group, name, description) VALUES
 ('triceps','Extensión de tríceps en polea','Pushdown en polea'),
 ('triceps','Extensión por encima de la cabeza','Extensión de codo en polea/mancuerna'),
 ('triceps','Fondos para tríceps','Fondos con énfasis en tríceps'),
-('triceps','Rompecráneos','Extensión tumbado con barra');
+('triceps','Press francés','Extensión tumbado con barra');
 
 INSERT IGNORE INTO users (name, email, password_hash)
 VALUES ('Usuario Demo', 'demo@tuapp.local', '$2y$12$I9a1hnH4tRuiJrCug53vpeVVSTIsAezBan/Cm0SYHxRmjU5bVxe.O');
