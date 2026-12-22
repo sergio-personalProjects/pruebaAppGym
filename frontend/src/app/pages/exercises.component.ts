@@ -26,12 +26,12 @@ import { getExerciseAsset, getExerciseImage } from '../core/exercise-assets';
               <div class="overflow-hidden rounded-2xl border border-black/[0.06] bg-black/[0.02]">
                 <div class="flex items-center gap-4 p-3">
                   <button type="button" class="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" [attr.aria-label]="'Ampliar imagen de ' + exercise.name" (click)="openImage(exercise)">
-                    <img [src]="exerciseImage(exercise.id)" [alt]="'Imagen del ejercicio: ' + exercise.name" class="h-full w-full object-cover" loading="lazy" />
+                    <img [src]="exerciseImage(exercise)" [alt]="'Imagen del ejercicio: ' + exercise.name" class="h-full w-full object-cover" loading="lazy" />
                   </button>
                   <div class="min-w-0">
                     <div class="text-sm font-medium">{{ exercise.name }}</div>
                     <div class="mt-1 text-xs leading-5 text-black/40">{{ exercise.description }}</div>
-                    @if (exerciseAsset(exercise.id); as asset) {
+                    @if (exerciseAsset(exercise); as asset) {
                       <div class="mt-2 text-[10px] font-medium uppercase tracking-[0.08em] text-black/35">Principal: {{ asset.primary }}</div>
                     }
                   </div>
@@ -64,7 +64,7 @@ import { getExerciseAsset, getExerciseImage } from '../core/exercise-assets';
           >&times;</button>
           <div class="flex min-h-[50vh] items-center justify-center overflow-hidden rounded-2xl bg-black/[0.03]">
             <img
-              [src]="exerciseImage(exercise.id)"
+              [src]="exerciseImage(exercise)"
               [alt]="'Imagen del ejercicio: ' + exercise.name"
               class="max-h-[75vh] w-full object-contain"
             />
@@ -90,9 +90,9 @@ export class ExercisesComponent implements OnInit {
     pecho: [], hombro: [], espalda: [], pierna: [], biceps: [], triceps: [], Abdominales: []
   };
 
-  exerciseImage(id: number): string { return getExerciseImage(id); }
+  exerciseImage(exercise: Exercise): string { return getExerciseImage(exercise.id, exercise.name, exercise.muscle_group); }
 
-  exerciseAsset(id: number) { return getExerciseAsset(id); }
+  exerciseAsset(exercise: Exercise) { return getExerciseAsset(exercise.id, exercise.name, exercise.muscle_group); }
 
   openImage(exercise: Exercise): void { this.selectedExercise = exercise; }
 
