@@ -20,6 +20,7 @@ import {
 
 interface SetRow {
   weight_kg: number | null;
+  weight_input: string;
   repetitions: number | null;
 }
 
@@ -577,11 +578,10 @@ interface ExerciseCard {
 
                         <input
                           class="input"
-                          type="number"
-                          min="0"
-                          step="0.5"
+                          type="text"
+                          inputmode="decimal"
                           placeholder="60"
-                          [value]="set.weight_kg ?? ''"
+                          [value]="set.weight_input"
                           (input)="setWeight(
                             i,
                             s,
@@ -915,6 +915,7 @@ export class WorkoutRegisterComponent
       sets: [
         {
           weight_kg: null,
+          weight_input: '',
           repetitions: null
         }
       ],
@@ -1029,6 +1030,7 @@ export class WorkoutRegisterComponent
     this.cards[index].sets.push({
 
       weight_kg: null,
+      weight_input: '',
 
       repetitions: null
 
@@ -1155,10 +1157,14 @@ export class WorkoutRegisterComponent
     value: string
   ): void {
 
-    this.cards[i].sets[s].weight_kg =
-      value === ''
-        ? null
-        : Number(value);
+    const set = this.cards[i].sets[s];
+    set.weight_input = value;
+
+    const normalized = value.trim().replace(',', '.');
+    const weight = normalized === '' ? null : Number(normalized);
+    set.weight_kg = weight !== null && Number.isFinite(weight)
+      ? weight
+      : null;
 
   }
 
