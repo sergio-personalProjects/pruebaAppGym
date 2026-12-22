@@ -758,11 +758,11 @@ export class WorkoutRegisterComponent
   groupOrder: MuscleGroup[] = [
     'pecho',
     'hombro',
-    'espalda',
-    'pierna',
-    'biceps',
     'triceps',
-    'Abdominales'
+    'biceps',
+    'Abdominales',
+    'espalda',
+    'pierna'
   ];
 
 
