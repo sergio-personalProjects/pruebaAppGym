@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS exercises (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    muscle_group ENUM('pecho','hombro','espalda','pierna','biceps','triceps') NOT NULL,
+    muscle_group ENUM('pecho','hombro','espalda','pierna','biceps','triceps','Abdominales') NOT NULL,
     name VARCHAR(150) NOT NULL,
     description VARCHAR(255) NULL,
     UNIQUE KEY uq_exercise_group_name (muscle_group, name)
