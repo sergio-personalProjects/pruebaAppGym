@@ -562,8 +562,15 @@ export const EXERCISE_ASSETS: Record<number, ExerciseAsset> = {
  * Devuelve los recursos anatómicos de un ejercicio.
  */
 export function getExerciseAsset(
-  exerciseId: number
+  exerciseId: number,
+  exerciseName?: string,
+  muscleGroup?: MuscleGroup
 ): ExerciseAsset | null {
+  if (exerciseName && muscleGroup) {
+    const image = EXERCISE_IMAGES_BY_NAME[`${muscleGroup}|${normalizeExerciseName(exerciseName)}`];
+    const matchingAsset = image && Object.values(EXERCISE_ASSETS).find(asset => asset.image === image);
+    if (matchingAsset) return matchingAsset;
+  }
   return EXERCISE_ASSETS[exerciseId] ?? null;
 }
 
@@ -585,8 +592,46 @@ export function getExerciseIllustration(
  * Siempre devuelve un string.
  */
 export function getExerciseImage(
-  exerciseId: number
+  exerciseId: number,
+  exerciseName?: string,
+  muscleGroup?: MuscleGroup
 ): string {
+  // IDs autoincrementales pueden ser distintos entre la base local y la de
+  // producción. Los ejercicios añadidos recientemente se resuelven por sus
+  // datos estables antes de usar el ID.
+  if (exerciseName && muscleGroup) {
+    const key = `${muscleGroup}|${normalizeExerciseName(exerciseName)}`;
+    const image = EXERCISE_IMAGES_BY_NAME[key];
+    if (image) return image;
+  }
+
   return EXERCISE_ASSETS[exerciseId]?.image
     ?? 'assets/exercises/exercise-01.webp';
 }
+
+function normalizeExerciseName(name: string): string {
+  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+const EXERCISE_IMAGES_BY_NAME: Record<string, string> = {
+  'pecho|press plano con mancuernas': 'assets/exercises/exercise-1929-pressPlanoMancuernas.jpeg',
+  'pecho|press de pecho en maquina': 'assets/exercises/exercise-1930-pressPlanoMaquina.jpeg',
+  'hombro|press hombro en maquina': 'assets/exercises/exercise-1936-pressHombroMaquina.jpeg',
+  'hombro|encogimientos': 'assets/exercises/exercise-1937-encogimientoHombros.jpeg',
+  'espalda|remo en maquina': 'assets/exercises/exercise-1944-remoMaquina.jpeg',
+  'espalda|hiperextensiones espalda baja': 'assets/exercises/exercise-1946-hiperextensionEspaldaBaja.jpeg',
+  'pierna|abduccion en maquina': 'assets/exercises/exercise-1953-abduccionMaquina.jpeg',
+  'pierna|adduccion en maquina': 'assets/exercises/exercise-1954-adduccionMaquina.jpeg',
+  'pierna|zancada': 'assets/exercises/exercise-1955-zancadasMancuernas.jpeg',
+  'pierna|bulgaras': 'assets/exercises/exercise-1956-sentadillaBulgara.jpeg',
+  'pierna|hip thrust': 'assets/exercises/exercise-1957-hipThrust.jpeg',
+  'triceps|extension por encima de la cabeza con cuerda': 'assets/exercises/exercise-1967-extensionEncimaCabezaCuerda.jpeg',
+  'triceps|extension de triceps en polea con barra': 'assets/exercises/exercise-1968-extensionEnPoleaBarra.jpeg',
+  'Abdominales|rueda abdominal': 'assets/exercises/exercise-1969-ruedaAbdominal.jpeg',
+  'Abdominales|crunch abdominal': 'assets/exercises/exercise-1970-crunchAbdominal.jpeg',
+  'Abdominales|crunch en maquina': 'assets/exercises/exercise-1971-crunchMaquina.jpeg',
+  'Abdominales|elevacion de piernas colgado': 'assets/exercises/exercise-1972-elevacionPiernasColgado.jpeg',
+  'Abdominales|plancha': 'assets/exercises/exercise-1973-plancha.jpeg',
+  'Abdominales|crunch lateral': 'assets/exercises/exercise-1975-crunchLateral.jpeg',
+  'Abdominales|abdominales inversos': 'assets/exercises/exercise-1976-abdominalesInversos.jpeg'
+};
