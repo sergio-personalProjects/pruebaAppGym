@@ -33,13 +33,30 @@ $secureCookie = filter_var(
     FILTER_VALIDATE_BOOLEAN
 );
 
+$sessionLifetime = max(
+    7200,
+    (int)(getenv('SESSION_LIFETIME') ?: 2592000)
+);
+
 session_set_cookie_params([
+    'lifetime' => $sessionLifetime,
+    'path' => '/',
     'httponly' => true,
     'samesite' => 'Lax',
     'secure' => $secureCookie
 ]);
 
 session_start();
+
+$sessionCookie = session_get_cookie_params();
+setcookie(session_name(), session_id(), [
+    'expires' => time() + $sessionLifetime,
+    'path' => $sessionCookie['path'] ?: '/',
+    'domain' => $sessionCookie['domain'],
+    'secure' => $sessionCookie['secure'],
+    'httponly' => $sessionCookie['httponly'],
+    'samesite' => $sessionCookie['samesite'] ?: 'Lax'
+]);
 
 
 /*
