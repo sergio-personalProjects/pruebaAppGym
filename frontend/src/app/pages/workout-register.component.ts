@@ -22,7 +22,6 @@ import {
 interface SetRow {
   weight_kg: number | null;
   weight_input: string;
-  weight_input: string;
   repetitions: number | null;
 }
 
