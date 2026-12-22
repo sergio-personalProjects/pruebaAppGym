@@ -9,7 +9,6 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 
 import { ApiService } from '../core/api.service';
-import { AuthService } from '../core/auth.service';
 
 import {
   Exercise,
@@ -735,8 +734,6 @@ export class WorkoutRegisterComponent
 
   private readonly api = inject(ApiService);
 
-  private readonly auth = inject(AuthService);
-
   private readonly router = inject(Router);
 
 
@@ -812,8 +809,6 @@ export class WorkoutRegisterComponent
 
   ngOnInit(): void {
 
-    this.restoreDraft();
-
     this.api.exercises().subscribe({
 
       next: r => {
@@ -844,10 +839,6 @@ export class WorkoutRegisterComponent
 
 
     this.loadPlans();
-
-    this.cards.forEach((card, index) => {
-      if (card.exercise_id) this.loadPreviousForCard(index);
-    });
 
 
     this.timerHandle = setInterval(() => {
@@ -953,8 +944,6 @@ export class WorkoutRegisterComponent
 
     this.success = '';
 
-    this.persistDraft();
-
   }
 
 
@@ -970,8 +959,6 @@ export class WorkoutRegisterComponent
     this.error = '';
 
     this.success = '';
-
-    this.persistDraft();
 
   }
 
@@ -1016,8 +1003,6 @@ export class WorkoutRegisterComponent
       }
     );
 
-    this.persistDraft();
-
   }
 
 
@@ -1028,8 +1013,6 @@ export class WorkoutRegisterComponent
       this.newCard()
     );
 
-    this.persistDraft();
-
   }
 
 
@@ -1037,8 +1020,6 @@ export class WorkoutRegisterComponent
   removeCard(index: number): void {
 
     this.cards.splice(index, 1);
-
-    this.persistDraft();
 
   }
 
@@ -1054,8 +1035,6 @@ export class WorkoutRegisterComponent
       repetitions: null
 
     });
-
-    this.persistDraft();
 
   }
 
@@ -1074,8 +1053,6 @@ export class WorkoutRegisterComponent
         s,
         1
       );
-
-      this.persistDraft();
 
     }
 
@@ -1110,8 +1087,6 @@ export class WorkoutRegisterComponent
       this.loadPreviousForCard(i);
 
     }
-
-    this.persistDraft();
 
   }
 
@@ -1184,10 +1159,12 @@ export class WorkoutRegisterComponent
 
     const set = this.cards[i].sets[s];
     set.weight_input = value;
+
     const normalized = value.trim().replace(',', '.');
     const weight = normalized === '' ? null : Number(normalized);
-    set.weight_kg = weight !== null && Number.isFinite(weight) ? weight : null;
-    this.persistDraft();
+    set.weight_kg = weight !== null && Number.isFinite(weight)
+      ? weight
+      : null;
 
   }
 
@@ -1203,8 +1180,6 @@ export class WorkoutRegisterComponent
       value === ''
         ? null
         : Number(value);
-
-    this.persistDraft();
 
   }
 
@@ -1313,98 +1288,6 @@ export class WorkoutRegisterComponent
 
 
 
-  private draftStorageKey(): string | null {
-    const user = this.auth.user;
-    return user ? `tuapp:workout-draft:${user.id}` : null;
-  }
-
-
-
-  private persistDraft(): void {
-    const key = this.draftStorageKey();
-    if (!key) return;
-
-    try {
-      localStorage.setItem(key, JSON.stringify({
-        version: 1,
-        mode: this.mode,
-        selectedPlanId: this.selectedPlanId,
-        startedAt: this.startedAt.toISOString(),
-        cards: this.cards.map(card => ({
-          exercise_id: card.exercise_id,
-          sets: card.sets.map(set => ({
-            weight_kg: set.weight_kg,
-            weight_input: set.weight_input,
-            repetitions: set.repetitions
-          }))
-        }))
-      }));
-    } catch {
-      // The workout remains usable if browser storage is unavailable.
-    }
-  }
-
-
-
-  private restoreDraft(): void {
-    const key = this.draftStorageKey();
-    if (!key) return;
-
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return;
-
-      const draft = JSON.parse(raw);
-      if (draft?.version !== 1 || !Array.isArray(draft.cards)) return;
-
-      const startedAt = new Date(draft.startedAt);
-      if (Number.isNaN(startedAt.getTime())) return;
-
-      const cards: ExerciseCard[] = draft.cards.map((card: any) => ({
-        exercise_id: Number.isInteger(card.exercise_id) ? card.exercise_id : null,
-        sets: Array.isArray(card.sets) && card.sets.length
-          ? card.sets.map((set: any) => ({
-              weight_kg: typeof set.weight_kg === 'number' && Number.isFinite(set.weight_kg)
-                ? set.weight_kg
-                : null,
-              weight_input: typeof set.weight_input === 'string'
-                ? set.weight_input
-                : (set.weight_kg == null ? '' : String(set.weight_kg)),
-              repetitions: typeof set.repetitions === 'number' && Number.isFinite(set.repetitions)
-                ? set.repetitions
-                : null
-            }))
-          : [{ weight_kg: null, weight_input: '', repetitions: null }],
-        previous: null,
-        previousLoading: !!card.exercise_id
-      }));
-
-      this.cards = cards;
-      this.mode = draft.mode === 'plan' ? 'plan' : 'exercise';
-      this.selectedPlanId = Number.isInteger(draft.selectedPlanId)
-        ? draft.selectedPlanId
-        : null;
-      this.startedAt = startedAt;
-      this.elapsed = Math.max(0, Math.floor((Date.now() - startedAt.getTime()) / 1000));
-    } catch {
-      // Ignore a damaged or unavailable local draft.
-    }
-  }
-
-
-
-  private clearDraft(): void {
-    const key = this.draftStorageKey();
-    if (!key) return;
-    try {
-      localStorage.removeItem(key);
-    } catch {
-      // Ignore unavailable browser storage.
-    }
-  }
-
-
-
   // ==========================================
   // GUARDAR
   // ==========================================
@@ -1505,8 +1388,6 @@ export class WorkoutRegisterComponent
         next: () => {
 
           this.saving = false;
-
-          this.clearDraft();
 
           this.success =
             'Entrenamiento guardado correctamente.';
