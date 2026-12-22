@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
-import { Workout } from '../models/models';
+import { MuscleGroup, Workout } from '../models/models';
 import { getExerciseAsset, getExerciseImage } from '../core/exercise-assets';
 
 @Component({
@@ -210,20 +210,20 @@ import { getExerciseAsset, getExerciseImage } from '../core/exercise-assets';
               </div>
 
 
-              @if (exerciseImage(exercise.exercise_id)) {
+              @if (exerciseImage(exercise)) {
 
                 <div
                   class="mx-6 mb-6 overflow-hidden rounded-3xl border border-black/[0.06] bg-black/[0.02] lg:mx-0 lg:mr-6 lg:mt-5"
                 >
 
                   <img
-                    [src]="exerciseImage(exercise.exercise_id)"
+                    [src]="exerciseImage(exercise)"
                     [alt]="'Ilustración anatómica de ' + exercise.name"
                     class="block h-auto w-full"
                     loading="lazy"
                   />
 
-                  @if (exerciseAsset(exercise.exercise_id); as asset) {
+                  @if (exerciseAsset(exercise.exercise_id, exercise.name, exercise.muscle_group); as asset) {
 
                     <div class="border-t border-black/[0.06] px-4 py-3">
 
@@ -392,13 +392,13 @@ export class PreviousWorkoutComponent implements OnInit {
   loading = true;
 
 
-  exerciseImage(id: number): string {
-    return getExerciseImage(id);
+  exerciseImage(exercise: { exercise_id: number; name: string; muscle_group: MuscleGroup }): string {
+    return getExerciseImage(exercise.exercise_id, exercise.name, exercise.muscle_group);
   }
 
 
-  exerciseAsset(id: number) {
-    return getExerciseAsset(id);
+  exerciseAsset(id: number, name: string, group: MuscleGroup) {
+    return getExerciseAsset(id, name, group);
   }
 
 
