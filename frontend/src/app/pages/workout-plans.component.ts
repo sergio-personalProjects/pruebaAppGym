@@ -127,12 +127,12 @@ export class WorkoutPlansComponent implements OnInit {
   exercises: Exercise[] = [];
   plans: WorkoutPlan[] = [];
   grouped: Record<MuscleGroup, Exercise[]> = {
-    pecho: [], hombro: [], espalda: [], pierna: [], biceps: [], triceps: []
+    pecho: [], hombro: [], espalda: [], pierna: [], biceps: [], triceps: [], Abdominales: []
   };
-  groupOrder: MuscleGroup[] = ['pecho', 'hombro', 'espalda', 'pierna', 'biceps', 'triceps'];
+  groupOrder: MuscleGroup[] = ['pecho', 'hombro', 'espalda', 'pierna', 'biceps', 'triceps', 'Abdominales'];
   groupLabels: Record<MuscleGroup, string> = {
     pecho: 'Pecho', hombro: 'Hombro', espalda: 'Espalda',
-    pierna: 'Pierna', biceps: 'Bíceps', triceps: 'Tríceps'
+    pierna: 'Pierna', biceps: 'Bíceps', triceps: 'Tríceps', Abdominales: 'Abdominales'
   };
 
   loading = true;
