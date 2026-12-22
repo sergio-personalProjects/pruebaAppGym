@@ -70,6 +70,19 @@ function initializeBaseTables(PDO $pdo): void
         UNIQUE KEY uq_exercise_group_name (muscle_group, name)
     ) ENGINE=InnoDB");
 
+    $exerciseGroupColumn = $pdo->query(
+        "SHOW COLUMNS FROM exercises LIKE 'muscle_group'"
+    )->fetch();
+    if (
+        $exerciseGroupColumn
+        && !str_contains((string)$exerciseGroupColumn['Type'], "'Abdominales'")
+    ) {
+        $pdo->exec("ALTER TABLE exercises
+            MODIFY muscle_group ENUM(
+                'pecho','hombro','espalda','pierna','biceps','triceps','Abdominales'
+            ) NOT NULL");
+    }
+
     $pdo->exec("CREATE TABLE IF NOT EXISTS workouts (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         user_id INT UNSIGNED NOT NULL,
@@ -167,7 +180,32 @@ function initializeBaseTables(PDO $pdo): void
     $insertExercise = $pdo->prepare(
         'INSERT IGNORE INTO exercises (muscle_group, name, description) VALUES (?, ?, ?)'
     );
+
+    $findExercise = $pdo->prepare(
+        'SELECT id FROM exercises WHERE muscle_group = ? AND name = ? LIMIT 1'
+    );
+    $findUncategorizedExercise = $pdo->prepare(
+        "SELECT id FROM exercises WHERE muscle_group = '' AND name = ? LIMIT 1"
+    );
+    $repairExercise = $pdo->prepare(
+        "UPDATE exercises SET muscle_group = 'Abdominales' WHERE id = ?"
+    );
+
     foreach ($exerciseRows as $exercise) {
+        if ($exercise[0] === 'Abdominales') {
+            $findExercise->execute([$exercise[0], $exercise[1]]);
+            if ($findExercise->fetch()) {
+                continue;
+            }
+
+            $findUncategorizedExercise->execute([$exercise[1]]);
+            $uncategorizedId = $findUncategorizedExercise->fetchColumn();
+            if ($uncategorizedId !== false) {
+                $repairExercise->execute([$uncategorizedId]);
+                continue;
+            }
+        }
+
         $insertExercise->execute($exercise);
     }
 }
