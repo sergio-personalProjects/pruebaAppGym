@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const GROUPS = ['pecho','hombro','espalda','pierna','biceps','triceps'];
+const GROUPS = ['pecho','hombro','espalda','pierna','biceps','triceps','Abdominales'];
 
 date_default_timezone_set('Europe/Madrid');
 
@@ -64,7 +64,7 @@ function initializeBaseTables(PDO $pdo): void
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS exercises (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-        muscle_group ENUM('pecho','hombro','espalda','pierna','biceps','triceps') NOT NULL,
+        muscle_group ENUM('pecho','hombro','espalda','pierna','biceps','triceps','Abdominales') NOT NULL,
         name VARCHAR(150) NOT NULL,
         description VARCHAR(255) NULL,
         UNIQUE KEY uq_exercise_group_name (muscle_group, name)
@@ -101,22 +101,43 @@ function initializeBaseTables(PDO $pdo): void
         ['pecho','Aperturas con mancuernas','Aperturas en banco'],
         ['pecho','Fondos para pecho','Fondos con énfasis en pectoral'],
         ['pecho','Cruce de poleas','Cruce de poleas para pectoral'],
+        /*NUEVO*/
+        ['pecho','Press plano con mancuernas','Press plano con mancuernas'],
+        ['pecho','Press de pecho en máquina','Press de pecho en máquina'],
+        /*FIN*/
         ['hombro','Press militar','Press vertical con barra'],
         ['hombro','Press de hombros con mancuernas','Press sentado o de pie'],
         ['hombro','Elevaciones laterales','Abducción lateral del hombro'],
         ['hombro','Elevaciones frontales','Flexión frontal del hombro'],
         ['hombro','Pájaros / reverse fly','Trabajo de deltoides posterior'],
+        /*NUEVO*/
+        ['hombro','Press hombro en máquina','Press hombro en máquina'],
+        ['hombro','Encogimientos','Encogimientos de hombros'],
+        /*FIN*/
         ['espalda','Dominadas','Tracción vertical con el peso corporal'],
         ['espalda','Jalón al pecho','Tracción vertical en polea'],
         ['espalda','Remo con barra','Remo horizontal con barra'],
         ['espalda','Remo sentado en polea','Remo horizontal en polea'],
         ['espalda','Pullover en polea','Extensión de hombro en polea'],
+        /*NUEVO*/
+        ['espalda','Dominadas sin peso','Dominadas sin peso'],
+        ['espalda','Remo en máquina','Remo en máquina'],
+        ['espalda','Pájaros / reverse fly','Trabajo de deltoides posterior'],
+        ['espalda','Hiperextensiones espalda baja','Hiperextensiones espalda baja'],
+        /*FIN*/
         ['pierna','Sentadilla con barra','Sentadilla trasera con barra'],
         ['pierna','Prensa de piernas','Prensa inclinada/horizontal'],
         ['pierna','Peso muerto rumano','Bisagra de cadera con barra'],
         ['pierna','Extensión de cuádriceps','Extensión de rodilla en máquina'],
-        ['pierna','Curl femoral','Flexión de rodilla en máquina'],
+        ['pierna','Curl femoral sentado','Flexión de rodilla en máquina'],
         ['pierna','Elevación de gemelos','Trabajo de pantorrilla'],
+        /*NUEVO*/
+        ['pierna','Abducción en máquina','Abducción en máquina'],
+        ['pierna','Adducción en máquina','Adducción en máquina'],
+        ['pierna','Zancada','Zancadas con barra o mancuernas'],
+        ['pierna','Búlgaras','Búlgaras'],
+        ['pierna','Hip Thrust','Hip Thrust'],
+        /*FIN*/
         ['biceps','Curl con barra','Flexión de codo con barra'],
         ['biceps','Curl con mancuernas','Curl alterno o simultáneo'],
         ['biceps','Curl martillo','Curl con agarre neutro'],
@@ -125,8 +146,22 @@ function initializeBaseTables(PDO $pdo): void
         ['triceps','Extensión de tríceps en polea','Pushdown en polea'],
         ['triceps','Extensión por encima de la cabeza','Extensión de codo en polea/mancuerna'],
         ['triceps','Fondos para tríceps','Fondos con énfasis en tríceps'],
-        ['triceps','Rompecráneos','Extensión tumbado con barra'],
-        ['triceps','PRUEBA','PRUEBA'],
+        ['triceps','Press francés','Extensión tumbado con barra'],
+        /*NUEVO*/
+        ['triceps','Extensión por encima de la cabeza con cuerda','Extensión de codo en polea'],
+        ['triceps','Extensión de tríceps en polea con barra','Pushdown en polea'],
+        /*FIN*/
+        /*NUEVO*/
+        ['Abdominales','Rueda abdominal','Rueda abdominal'],
+        ['Abdominales','Crunch abdominal','Crunch abdominal'],
+        ['Abdominales','Crunch en máquina','Crunch en máquina'],
+        ['Abdominales','Elevación de piernas colgado','Elevación de piernas colgado'],
+        ['Abdominales','Plancha','Plancha'],
+        ['Abdominales','Crunch en máquina','Crunch en máquina'],
+        ['Abdominales','Crunch lateral','Crunch lateral'],
+        ['Abdominales','Abdominales inversos','Abdominales inversos'],
+        /*FIN*/
+        
     ];
 
     $insertExercise = $pdo->prepare(
@@ -1867,7 +1902,8 @@ try {
                         'espalda',
                         'pierna',
                         'biceps',
-                        'triceps'
+                        'triceps',
+                        'Abdominales'
                     ),
                     name
             ")->fetchAll();
