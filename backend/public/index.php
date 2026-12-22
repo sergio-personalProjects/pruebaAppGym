@@ -142,7 +142,6 @@ function initializeBaseTables(PDO $pdo): void
         ['pierna','Prensa de piernas','Prensa inclinada/horizontal'],
         ['pierna','Peso muerto rumano','Bisagra de cadera con barra'],
         ['pierna','Extensión de cuádriceps','Extensión de rodilla en máquina'],
-        ['pierna','Curl femoral sentado','Flexión de rodilla en máquina'],
         ['pierna','Elevación de gemelos','Trabajo de pantorrilla'],
         /*NUEVO*/
         ['pierna','Abducción en máquina','Abducción en máquina'],
@@ -1927,10 +1926,31 @@ try {
                 SELECT
                     id,
                     muscle_group,
-                    name,
+                    CASE
+                        WHEN muscle_group = 'triceps'
+                            AND name LIKE 'Rompecr%'
+                        THEN CONVERT(0x5072657373206672616e63c3a973 USING utf8mb4)
+                        ELSE name
+                    END AS name,
                     description
 
                 FROM exercises
+
+                WHERE NOT (
+                    muscle_group = 'pierna'
+                    AND name = 'Curl femoral sentado'
+                )
+                AND name <> 'PRUEBA'
+                AND NOT (
+                    muscle_group = 'triceps'
+                    AND name LIKE 'Press franc%'
+                    AND EXISTS (
+                        SELECT 1
+                        FROM exercises AS replacement
+                        WHERE replacement.muscle_group = 'triceps'
+                            AND replacement.name LIKE 'Rompecr%'
+                    )
+                )
 
                 ORDER BY
                     FIELD(
