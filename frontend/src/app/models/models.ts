@@ -10,7 +10,8 @@ export type MuscleGroup =
   | 'espalda'
   | 'pierna'
   | 'biceps'
-  | 'triceps';
+  | 'triceps'
+  | 'Abdominales';
 
 export interface Exercise {
   id: number;
