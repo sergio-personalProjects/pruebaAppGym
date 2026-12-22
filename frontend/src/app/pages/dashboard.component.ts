@@ -444,7 +444,8 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
       espalda: 'Espalda',
       pierna: 'Pierna',
       biceps: 'Bíceps',
-      triceps: 'Tríceps'
+      triceps: 'Tríceps',
+      Abdominales: 'Abdominales'
     };
     return labels[group];
   }
