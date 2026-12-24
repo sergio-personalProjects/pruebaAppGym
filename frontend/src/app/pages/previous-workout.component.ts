@@ -97,6 +97,13 @@ import { getExerciseAsset, getExerciseImage } from '../core/exercise-assets';
             </div>
 
 
+            <!-- FIN -->
+            <div class="metric-tile">
+              <span class="metric-label">Fin</span>
+              <strong class="metric-value">{{ endTime }}</strong>
+              <small class="metric-description">hora</small>
+            </div>
+
             <!-- DURACIÓN -->
             <div class="metric-tile">
 
@@ -113,7 +120,6 @@ import { getExerciseAsset, getExerciseImage } from '../core/exercise-assets';
               </small>
 
             </div>
-
 
             <!-- EJERCICIOS -->
             <div class="metric-tile">
@@ -280,7 +286,7 @@ import { getExerciseAsset, getExerciseImage } from '../core/exercise-assets';
 
     .workout-metrics {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       width: 100%;
     }
@@ -353,7 +359,8 @@ import { getExerciseAsset, getExerciseImage } from '../core/exercise-assets';
 
       .workout-metrics {
         width: auto;
-        min-width: 360px;
+        min-width: 480px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
 
       .metric-tile {
@@ -420,6 +427,12 @@ export class PreviousWorkoutComponent implements OnInit {
     );
 
     return h ? `${h}h ${m}m` : `${m}m`;
+  }
+
+  get endTime(): string {
+    if (!this.workout) return '—';
+    const end = new Date(this.workout.started_at).getTime() + this.workout.duration_seconds * 1000;
+    return new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(end);
   }
 
 
