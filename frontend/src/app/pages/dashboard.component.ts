@@ -89,7 +89,7 @@ interface HistoryDateGroup {
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span class="text-[15px] font-semibold">Entrenamiento {{ i + 1 }}</span>
                   <span class="text-black/20">·</span>
-                  <span class="text-[13px] text-black/50">{{ workout.started_at | date:'HH:mm' }}</span>
+                  <span class="text-[13px] text-black/50">Inicio {{ workout.started_at | date:'HH:mm' }} · Fin {{ endTime(workout.started_at, workout.duration_seconds) }}</span>
                 </div>
 
                 <div class="mt-2 flex flex-wrap gap-1.5">
@@ -186,7 +186,7 @@ interface HistoryDateGroup {
                         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span class="text-[15px] font-semibold">Entrenamiento {{ i + 1 }}</span>
                           <span class="text-black/20">·</span>
-                          <span class="text-[13px] text-black/50">{{ workout.started_at | date:'HH:mm' }}</span>
+                          <span class="text-[13px] text-black/50">Inicio {{ workout.started_at | date:'HH:mm' }} · Fin {{ endTime(workout.started_at, workout.duration_seconds) }}</span>
                         </div>
 
                         <div class="mt-2 flex flex-wrap gap-1.5">
@@ -272,7 +272,7 @@ interface HistoryDateGroup {
               <div>
                 <p class="text-xs font-semibold uppercase tracking-[0.12em] text-black/35">Detalle del entrenamiento</p>
                 <h2 class="mt-1 text-2xl font-semibold tracking-[-0.035em]">Entrenamiento {{ workoutNumber(workout) }}</h2>
-                <p class="mt-1 text-sm text-black/45">{{ workout.date | date:'EEEE, d MMMM yyyy' }} · {{ workout.started_at | date:'HH:mm' }}</p>
+                <p class="mt-1 text-sm text-black/45">{{ workout.date | date:'EEEE, d MMMM yyyy' }} · Inicio {{ workout.started_at | date:'HH:mm' }} · Fin {{ endTime(workout.started_at, workout.duration_seconds) }}</p>
               </div>
               <button type="button" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white text-lg text-black/50 transition hover:text-black" (click)="closeWorkout()" aria-label="Cerrar">×</button>
             </div>
@@ -293,7 +293,16 @@ interface HistoryDateGroup {
                       <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-black/35">Ejercicio {{ $index + 1 }}</span>
                       <h3 class="mt-1 font-semibold">{{ exercise.name }}</h3>
                     </div>
-                    <span class="rounded-full border border-black/10 bg-white px-3 py-1 text-xs text-black/50">{{ muscleGroupLabel(exercise.muscle_group) }}</span>
+                    <div class="flex flex-wrap items-center justify-end gap-2">
+                      <span class="rounded-full border border-black/10 bg-white px-3 py-1 text-xs text-black/50">{{ muscleGroupLabel(exercise.muscle_group) }}</span>
+                      @if (editingExerciseOrder === exercise.exercise_order) {
+                        <button type="button" class="btn-secondary !px-3 !py-2 text-xs" [disabled]="savingExercise" (click)="cancelExerciseEdit()">Cancelar</button>
+                        <button type="button" class="btn-primary !px-3 !py-2 text-xs" [disabled]="savingExercise" (click)="saveExerciseEdit(workout.id, exercise)">{{ savingExercise ? 'Guardando...' : 'Guardar' }}</button>
+                      } @else {
+                        <button type="button" class="btn-secondary !px-3 !py-2 text-xs" [disabled]="deletingExerciseOrder !== null" (click)="startExerciseEdit(exercise)">Editar</button>
+                      }
+                      <button type="button" class="rounded-full border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50" [disabled]="deletingExerciseOrder !== null || savingExercise" (click)="deleteExercise(workout.id, exercise)">{{ deletingExerciseOrder === exercise.exercise_order ? 'Eliminando...' : 'Eliminar' }}</button>
+                    </div>
                   </div>
                 </div>
 
@@ -304,11 +313,19 @@ interface HistoryDateGroup {
                 @for (set of exercise.sets; track set.set_number) {
                   <div class="grid grid-cols-3 gap-3 border-t border-black/[0.05] px-5 py-3 text-sm">
                     <span class="font-medium text-black/45">{{ set.set_number }}</span>
-                    <span class="font-medium">{{ set.weight_kg }} kg</span>
-                    <span class="font-medium">{{ set.repetitions }}</span>
+                    @if (editingExerciseOrder === exercise.exercise_order) {
+                      <input class="input !py-2" type="text" inputmode="decimal" aria-label="Peso en kg" [value]="editingSetsDraft[$index]?.weight_kg ?? set.weight_kg" (input)="setEditingWeight($index, $any($event.target).value)" />
+                      <input class="input !py-2" type="number" min="1" step="1" aria-label="Repeticiones" [value]="editingSetsDraft[$index]?.repetitions ?? set.repetitions" (input)="setEditingRepetitions($index, $any($event.target).value)" />
+                    } @else {
+                      <span class="font-medium">{{ set.weight_kg }} kg</span>
+                      <span class="font-medium">{{ set.repetitions }}</span>
+                    }
                   </div>
                 }
               </section>
+            }
+            @if (detailError) {
+              <p class="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{{ detailError }}</p>
             }
           </div>
         </div>
@@ -324,6 +341,11 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 
   data: DashboardData | null = null;
   selectedWorkout: Workout | null = null;
+  editingExerciseOrder: number | null = null;
+  editingSetsDraft: { weight_kg: string; repetitions: string }[] = [];
+  savingExercise = false;
+  deletingExerciseOrder: number | null = null;
+  detailError = '';
   volumeDays = 30;
   loading = false;
   historyGroups: HistoryDateGroup[] = [];
@@ -404,18 +426,111 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 
   openWorkout(workout: TodayWorkout): void {
     this.selectedWorkout = workout;
+    this.detailError = '';
   }
 
   openWorkoutById(id: number): void {
     this.api.workoutById(id).subscribe({
       next: response => {
         this.selectedWorkout = response.workout;
+        this.detailError = '';
       }
     });
   }
 
   closeWorkout(): void {
     this.selectedWorkout = null;
+    this.cancelExerciseEdit();
+    this.detailError = '';
+  }
+
+  startExerciseEdit(exercise: Workout['exercises'][number]): void {
+    this.editingExerciseOrder = exercise.exercise_order;
+    this.editingSetsDraft = exercise.sets.map(set => ({
+      weight_kg: String(set.weight_kg),
+      repetitions: String(set.repetitions)
+    }));
+    this.detailError = '';
+  }
+
+  setEditingWeight(index: number, value: string): void {
+    if (this.editingSetsDraft[index]) {
+      this.editingSetsDraft[index].weight_kg = value;
+    }
+  }
+
+  setEditingRepetitions(index: number, value: string): void {
+    if (this.editingSetsDraft[index]) {
+      this.editingSetsDraft[index].repetitions = value;
+    }
+  }
+
+  cancelExerciseEdit(): void {
+    this.editingExerciseOrder = null;
+    this.editingSetsDraft = [];
+  }
+
+  saveExerciseEdit(
+    workoutId: number,
+    exercise: Workout['exercises'][number]
+  ): void {
+    const sets: { weight_kg: number; repetitions: number }[] = [];
+
+    for (const draft of this.editingSetsDraft) {
+      const weightText = draft.weight_kg.trim().replace(',', '.');
+      const weight = Number(weightText);
+      const repetitions = Number(draft.repetitions);
+      if (
+        !weightText
+        || !Number.isFinite(weight)
+        || weight < 0
+        || weight > 1000
+        || !Number.isInteger(repetitions)
+        || repetitions < 1
+        || repetitions > 1000
+      ) {
+        this.detailError = 'Revisa el peso y las repeticiones de cada serie.';
+        return;
+      }
+      sets.push({ weight_kg: weight, repetitions });
+    }
+
+    this.savingExercise = true;
+    this.detailError = '';
+    this.api.updateWorkoutExercise(workoutId, exercise.exercise_order, sets).subscribe({
+      next: response => {
+        this.selectedWorkout = response.workout;
+        this.savingExercise = false;
+        this.cancelExerciseEdit();
+        this.loadDashboard();
+      },
+      error: error => {
+        this.savingExercise = false;
+        this.detailError = error?.error?.message ?? 'No se pudieron guardar los cambios.';
+      }
+    });
+  }
+
+  deleteExercise(
+    workoutId: number,
+    exercise: Workout['exercises'][number]
+  ): void {
+    if (!window.confirm(`¿Eliminar ${exercise.name} de este entrenamiento?`)) return;
+
+    this.deletingExerciseOrder = exercise.exercise_order;
+    this.detailError = '';
+    this.api.deleteWorkoutExercise(workoutId, exercise.exercise_order).subscribe({
+      next: response => {
+        this.deletingExerciseOrder = null;
+        this.cancelExerciseEdit();
+        this.selectedWorkout = response.workout;
+        this.loadDashboard();
+      },
+      error: error => {
+        this.deletingExerciseOrder = null;
+        this.detailError = error?.error?.message ?? 'No se pudo eliminar el ejercicio.';
+      }
+    });
   }
 
   workoutNumber(workout: Workout): number {
@@ -431,6 +546,11 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
     if (h) return `${h} h ${m} min`;
     if (m) return `${m} min`;
     return `${s} s`;
+  }
+
+  endTime(startedAt: string, durationSeconds: number): string {
+    const end = new Date(startedAt).getTime() + (Number(durationSeconds) || 0) * 1000;
+    return new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(end);
   }
 
   muscleGroups(exercises: { muscle_group: MuscleGroup }[]): MuscleGroup[] {
