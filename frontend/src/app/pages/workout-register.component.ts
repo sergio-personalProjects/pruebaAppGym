@@ -43,7 +43,7 @@ interface ExerciseCard {
   imports: [
     CommonModule,
     FormsModule,
-    RouterLink
+    //RouterLink
   ],
 
   template: `
@@ -77,13 +77,23 @@ interface ExerciseCard {
           Tiempo
         </div>
 
-        <div class="mt-1 font-mono text-xl font-semibold">
-          {{ timer }}
+        <div class="mt-1 flex items-center gap-2 font-mono text-lg font-semibold">
+            <label class="sr-only" for="start-hour">Hora inicial</label>
+            <select id="start-hour" class="input !w-auto !px-2 !py-1 font-mono" [(ngModel)]="startHour" name="startHour" aria-label="Hora inicial" (ngModelChange)="persistDraft()">
+              @for (hour of hours; track hour) { <option [ngValue]="hour">{{ hour.toString().padStart(2, '0') }}</option> }
+            </select>
+            :
+            <label class="sr-only" for="start-minute">Minuto inicial</label>
+            <select id="start-minute" class="input !w-auto !px-2 !py-1 font-mono" [(ngModel)]="startMinute" name="startMinute" aria-label="Minuto inicial" (ngModelChange)="persistDraft()">
+              @for (minute of minutes; track minute) { <option [ngValue]="minute">{{ minute.toString().padStart(2, '0') }}</option> }
+            </select>
+          </div>
+          <div class="mt-1 text-[10px] text-black/40">Hora inicial · fin al guardar</div>
         </div>
 
       </div>
 
-    </div>
+    <!--</div>-->
 
 
     <!-- TIPO DE SESIÓN -->
@@ -276,7 +286,7 @@ interface ExerciseCard {
               </div>
 
 
-              @if (mode === 'exercise' && cards.length > 1) {
+              @if (cards.length > 1) {
 
                 <button
                   type="button"
@@ -794,11 +804,10 @@ export class WorkoutRegisterComponent
   ];
 
 
-  startedAt = new Date();
-
-  elapsed = 0;
-
-  timerHandle?: ReturnType<typeof setInterval>;
+  startHour = new Date().getHours();
+  startMinute = new Date().getMinutes();
+  readonly hours = Array.from({ length: 25 }, (_, hour) => hour);
+  readonly minutes = Array.from({ length: 60 }, (_, minute) => minute);
 
 
   saving = false;
@@ -853,30 +862,11 @@ export class WorkoutRegisterComponent
     });
 
 
-    this.timerHandle = setInterval(() => {
-
-      this.elapsed =
-        Math.floor(
-          (
-            Date.now()
-            -
-            this.startedAt.getTime()
-          ) / 1000
-        );
-
-    }, 1000);
-
   }
 
 
 
   ngOnDestroy(): void {
-
-    if (this.timerHandle) {
-
-      clearInterval(this.timerHandle);
-
-    }
 
   }
 
@@ -1271,49 +1261,6 @@ export class WorkoutRegisterComponent
 
 
 
-  get timer(): string {
-
-    const h =
-      Math.floor(
-        this.elapsed / 3600
-      );
-
-
-    const m =
-      Math.floor(
-        (this.elapsed % 3600) / 60
-      );
-
-
-    const s =
-      this.elapsed % 60;
-
-
-    return (
-
-      `${
-        h
-          ? h
-              .toString()
-              .padStart(2, '0')
-            + ':'
-          : ''
-      }${
-        m
-          .toString()
-          .padStart(2, '0')
-      }:${
-        s
-          .toString()
-          .padStart(2, '0')
-      }`
-
-    );
-
-  }
-
-
-
   private draftStorageKey(): string | null {
     const user = this.auth.user;
     return user ? `tuapp:workout-draft:${user.id}` : null;
@@ -1321,7 +1268,7 @@ export class WorkoutRegisterComponent
 
 
 
-  private persistDraft(): void {
+  persistDraft(): void {
     const key = this.draftStorageKey();
     if (!key) return;
 
@@ -1330,7 +1277,8 @@ export class WorkoutRegisterComponent
         version: 1,
         mode: this.mode,
         selectedPlanId: this.selectedPlanId,
-        startedAt: this.startedAt.toISOString(),
+        startHour: this.startHour,
+        startMinute: this.startMinute,
         cards: this.cards.map(card => ({
           exercise_id: card.exercise_id,
           sets: card.sets.map(set => ({
@@ -1358,8 +1306,14 @@ export class WorkoutRegisterComponent
       const draft = JSON.parse(raw);
       if (draft?.version !== 1 || !Array.isArray(draft.cards)) return;
 
-      const startedAt = new Date(draft.startedAt);
-      if (Number.isNaN(startedAt.getTime())) return;
+      const legacyStart = typeof draft.startedAt === 'string' ? new Date(draft.startedAt) : null;
+      const startHour = Number.isInteger(draft.startHour)
+        ? Number(draft.startHour)
+        : legacyStart && !Number.isNaN(legacyStart.getTime()) ? legacyStart.getHours() : NaN;
+      const startMinute = Number.isInteger(draft.startMinute)
+        ? Number(draft.startMinute)
+        : legacyStart && !Number.isNaN(legacyStart.getTime()) ? legacyStart.getMinutes() : NaN;
+      if (!Number.isInteger(startHour) || startHour < 0 || startHour > 24 || !Number.isInteger(startMinute) || startMinute < 0 || startMinute > 59) return;
 
       const cards: ExerciseCard[] = draft.cards.map((card: any) => ({
         exercise_id: Number.isInteger(card.exercise_id) ? card.exercise_id : null,
@@ -1385,8 +1339,8 @@ export class WorkoutRegisterComponent
       this.selectedPlanId = Number.isInteger(draft.selectedPlanId)
         ? draft.selectedPlanId
         : null;
-      this.startedAt = startedAt;
-      this.elapsed = Math.max(0, Math.floor((Date.now() - startedAt.getTime()) / 1000));
+      this.startHour = startHour;
+      this.startMinute = startMinute;
     } catch {
       // Ignore a damaged or unavailable local draft.
     }
@@ -1465,13 +1419,19 @@ export class WorkoutRegisterComponent
     this.saving = true;
 
 
+    const now = new Date();
+    const startedAt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), this.startHour, this.startMinute);
+    let endedAt = now;
+    if (endedAt.getTime() < startedAt.getTime()) {
+      endedAt = new Date(endedAt.getTime() + 24 * 60 * 60 * 1000);
+    }
     const payload = {
 
       started_at:
-        this.startedAt.toISOString(),
+        startedAt.toISOString(),
 
       duration_seconds:
-        this.elapsed,
+        Math.floor((endedAt.getTime() - startedAt.getTime()) / 1000),
 
       exercises:
         this.cards.map(
