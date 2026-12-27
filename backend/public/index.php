@@ -1141,6 +1141,9 @@ $stmt->execute([
                 'exercise_id' =>
                     (int)$r['exercise_id'],
 
+                'exercise_order' =>
+                    (int)$r['exercise_order'],
+
                 'name' =>
                     $r['exercise_name'],
 
@@ -2892,6 +2895,120 @@ try {
                 $previous
         ]);
 
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | WORKOUT EXERCISE - UPDATE SETS
+    |--------------------------------------------------------------------------
+    */
+
+    if (
+        preg_match(
+            '#^/workouts/(\d+)/exercises/(\d+)$#',
+            $path,
+            $matches
+        )
+        && $method === 'PUT'
+    ) {
+        $uid = requireAuth();
+        $workoutId = (int)$matches[1];
+        $exerciseOrder = (int)$matches[2];
+        $sets = jsonInput()['sets'] ?? null;
+
+        if (!is_array($sets) || count($sets) < 1) {
+            response(['message' => 'El ejercicio debe tener al menos una serie'], 422);
+        }
+
+        $pdo = db();
+        $check = $pdo->prepare("SELECT id FROM workouts WHERE id = ? AND user_id = ? LIMIT 1");
+        $check->execute([$workoutId, $uid]);
+        if (!$check->fetchColumn()) {
+            response(['message' => 'Entrenamiento no encontrado'], 404);
+        }
+
+        $check = $pdo->prepare("SELECT exercise_id FROM workout_sets WHERE workout_id = ? AND exercise_order = ? LIMIT 1");
+        $check->execute([$workoutId, $exerciseOrder]);
+        $exerciseId = $check->fetchColumn();
+        if (!$exerciseId) {
+            response(['message' => 'Ejercicio no encontrado'], 404);
+        }
+
+        $validatedSets = [];
+        foreach ($sets as $set) {
+            $weight = $set['weight_kg'] ?? null;
+            $repetitions = $set['repetitions'] ?? null;
+            if (
+                !is_numeric($weight)
+                || (float)$weight < 0
+                || (float)$weight > 1000
+                || filter_var($repetitions, FILTER_VALIDATE_INT) === false
+                || (int)$repetitions < 1
+                || (int)$repetitions > 1000
+            ) {
+                response(['message' => 'Peso o repeticiones no válidos'], 422);
+            }
+            $validatedSets[] = [(float)$weight, (int)$repetitions];
+        }
+
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare("DELETE FROM workout_sets WHERE workout_id = ? AND exercise_order = ?")
+                ->execute([$workoutId, $exerciseOrder]);
+            $insert = $pdo->prepare("INSERT INTO workout_sets(workout_id, exercise_id, exercise_order, set_number, weight_kg, repetitions) VALUES(?,?,?,?,?,?)");
+            foreach ($validatedSets as $index => [$weight, $repetitions]) {
+                $insert->execute([$workoutId, (int)$exerciseId, $exerciseOrder, $index + 1, $weight, $repetitions]);
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+
+        response(['workout' => workoutById($workoutId, $uid)]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | WORKOUT EXERCISE - DELETE
+    |--------------------------------------------------------------------------
+    */
+
+    if (
+        preg_match(
+            '#^/workouts/(\d+)/exercises/(\d+)$#',
+            $path,
+            $matches
+        )
+        && $method === 'DELETE'
+    ) {
+        $uid = requireAuth();
+        $workoutId = (int)$matches[1];
+        $exerciseOrder = (int)$matches[2];
+        $pdo = db();
+
+        $check = $pdo->prepare("SELECT id FROM workouts WHERE id = ? AND user_id = ? LIMIT 1");
+        $check->execute([$workoutId, $uid]);
+        if (!$check->fetchColumn()) {
+            response(['message' => 'Entrenamiento no encontrado'], 404);
+        }
+
+        $delete = $pdo->prepare("DELETE FROM workout_sets WHERE workout_id = ? AND exercise_order = ?");
+        $delete->execute([$workoutId, $exerciseOrder]);
+        if (!$delete->rowCount()) {
+            response(['message' => 'Ejercicio no encontrado'], 404);
+        }
+
+        $remaining = $pdo->prepare("SELECT COUNT(*) FROM workout_sets WHERE workout_id = ?");
+        $remaining->execute([$workoutId]);
+        if (!(int)$remaining->fetchColumn()) {
+            $pdo->prepare("DELETE FROM workouts WHERE id = ? AND user_id = ?")->execute([$workoutId, $uid]);
+            response(['workout' => null]);
+        }
+
+        response(['workout' => workoutById($workoutId, $uid)]);
     }
 
 
