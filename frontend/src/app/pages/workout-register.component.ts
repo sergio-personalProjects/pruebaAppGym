@@ -1175,10 +1175,16 @@ export class WorkoutRegisterComponent
     value: string
   ): void {
 
+    const weightInput = value.trim();
+    const normalizedWeight = weightInput.replace(',', '.');
+
+    this.cards[i].sets[s].weight_input = value;
     this.cards[i].sets[s].weight_kg =
-      value === ''
+      weightInput === ''
         ? null
-        : Number(value);
+        : Number(normalizedWeight);
+
+    this.persistDraft();
 
   }
 
@@ -1397,6 +1403,7 @@ export class WorkoutRegisterComponent
         card.sets.some(
           set =>
             set.weight_kg === null
+            || !Number.isFinite(set.weight_kg)
             ||
             set.repetitions === null
             ||
