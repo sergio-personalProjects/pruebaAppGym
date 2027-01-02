@@ -28,6 +28,7 @@ export interface WorkoutSet {
 
 export interface WorkoutExercise {
   exercise_id: number;
+  exercise_order: number;
   name: string;
   muscle_group: MuscleGroup;
   sets: WorkoutSet[];
