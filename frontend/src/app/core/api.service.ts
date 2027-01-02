@@ -134,6 +134,28 @@ export class ApiService {
     );
   }
 
+  updateWorkoutExercise(
+    workoutId: number,
+    exerciseOrder: number,
+    sets: { weight_kg: number; repetitions: number }[]
+  ): Observable<{ workout: Workout }> {
+    return this.http.put<{ workout: Workout }>(
+      `${this.base}/workouts/${workoutId}/exercises/${exerciseOrder}`,
+      { sets },
+      { withCredentials: true }
+    );
+  }
+
+  deleteWorkoutExercise(
+    workoutId: number,
+    exerciseOrder: number
+  ): Observable<{ workout: Workout | null }> {
+    return this.http.delete<{ workout: Workout | null }>(
+      `${this.base}/workouts/${workoutId}/exercises/${exerciseOrder}`,
+      { withCredentials: true }
+    );
+  }
+
   dashboard(
     volumeDays: number = 30
   ): Observable<DashboardData> {
